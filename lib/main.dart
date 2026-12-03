@@ -8,7 +8,6 @@ import 'database/database.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Inicializa o Supabase somente se as chaves foram preenchidas em constants.dart.
   if (supabaseConfigurado) {
     await Supabase.initialize(url: supabaseUrl, publishableKey: supabasePublishableKey);
   }

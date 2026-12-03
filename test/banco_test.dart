@@ -1,5 +1,3 @@
-// Testes do banco local (SQLite em memória).
-// Rodar com: flutter test
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hunter_x_tales/constants.dart';

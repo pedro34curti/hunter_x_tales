@@ -11,37 +11,22 @@ import '../constants.dart';
 import '../database/database.dart';
 import 'usuario_atual.dart';
 
-// =====================================================================
-// SERVIÇO DE SINCRONIZAÇÃO (offline-first)
-//
-// 1) ENVIO (push): lê os registros com sync_status = 'pendente' no SQLite
-//    e faz "upsert" no Supabase. Se der certo, marca como 'sincronizado'.
-//    Se der erro, o registro continua pendente e tenta de novo depois.
-// 2) RECEBIMENTO (pull): busca no Supabase os registros alterados depois
-//    da última sincronização e grava no SQLite.
-//    Conflito: "a última alteração vence" (compara updated_at).
-//
-// As colunas têm o MESMO nome no SQLite e no Supabase, por isso a mesma
-// função serve para todas as tabelas.
-// =====================================================================
+
 class SyncService {
   final AppDatabase db;
 
   SyncService(this.db);
 
-  // Ordem de dependência: primeiro os "pais", depois os "filhos".
   final List<String> tabelas = ['campanhas', 'personagens', 'tecnicas_nen', 'tracos', 'personagem_tracos', 'itens'];
 
   SupabaseClient get supabase => Supabase.instance.client;
 
-  // Executa a sincronização completa. Lança uma exceção se algo der errado.
   Future<void> sincronizar() async {
     final userId = idDoUsuarioAtual();
     if (userId == null) {
       throw Exception('Faça login para sincronizar.');
     }
 
-    // Guardamos o horário do início para usar como "última sincronização".
     final inicio = agoraUtc();
 
     // 1) Envio
@@ -62,8 +47,6 @@ class SyncService {
 
     await salvarUltimaSync(userId, inicio);
   }
-
-  // ===================== ENVIO (PUSH) =====================
 
   // Envia os registros pendentes de uma tabela. Devolve quantos falharam.
   Future<int> enviarPendentes(String tabela, String userId) async {
@@ -140,8 +123,6 @@ class SyncService {
     );
   }
 
-  // ===================== RECEBIMENTO (PULL) =====================
-
   Future<void> receberAlteracoes(String tabela, DateTime ultimaSync) async {
     final List<Map<String, dynamic>> remotos = await supabase
         .from(tabela)
@@ -153,8 +134,6 @@ class SyncService {
     }
   }
 
-  // Grava no SQLite um registro que veio do Supabase,
-  // seguindo a regra "a última alteração vence".
   Future<void> aplicarRegistroRemoto(String tabela, Map<String, dynamic> remoto) async {
     // Procura o mesmo registro no banco local.
     final linhaLocal = await db
@@ -174,14 +153,12 @@ class SyncService {
       }
     }
 
-    // A versão remota é mais nova (ou o registro não existe no aparelho).
     final valores = Map<String, dynamic>.from(remoto);
     valores['sync_status'] = statusSincronizado;
     if (tabela == 'personagens' || tabela == 'itens') {
       valores['foto_path'] = await baixarFotoSeNecessario(remoto, local);
     }
 
-    // Monta: INSERT OR REPLACE INTO tabela (col1, col2, ...) VALUES (?, ?, ...)
     final colunas = valores.keys.toList();
     final interrogacoes = <String>[];
     final variaveis = <Variable>[];
@@ -195,14 +172,12 @@ class SyncService {
     );
   }
 
-  // Devolve o caminho local da foto de um registro remoto, baixando-a se preciso.
   Future<String?> baixarFotoSeNecessario(Map<String, dynamic> remoto, Map<String, dynamic>? local) async {
     final fotoUrl = remoto['foto_url'] as String?;
     if (fotoUrl == null) {
       return null; // o registro remoto não tem foto
     }
 
-    // Se o aparelho já tem essa mesma foto, reaproveita.
     if (local != null && local['foto_url'] == fotoUrl && local['foto_path'] != null) {
       final caminhoLocal = local['foto_path'] as String;
       if (File(caminhoLocal).existsSync()) {
@@ -221,7 +196,7 @@ class SyncService {
     }
   }
 
-  // ===================== AUXILIARES =====================
+
 
   // Coluna(s) da chave primária de cada tabela.
   String chaveDaTabela(String tabela) {

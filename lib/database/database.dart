@@ -5,14 +5,6 @@ import 'package:drift_flutter/drift_flutter.dart';
 // dart run build_runner build --delete-conflicting-outputs
 part 'database.g.dart';
 
-// =====================================================================
-// TABELAS
-// Cada classe abaixo vira uma tabela no SQLite.
-// Todas têm os campos de controle de sincronização:
-//   user_id, updated_at, deleted_at e sync_status.
-// Os nomes das colunas no SQLite são iguais aos do Supabase.
-// =====================================================================
-
 @DataClassName('Campanha')
 class Campanhas extends Table {
   TextColumn get id => text()(); // UUID gerado no aparelho
@@ -116,9 +108,7 @@ class Itens extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-// =====================================================================
 // BANCO DE DADOS
-// =====================================================================
 
 @DriftDatabase(tables: [Campanhas, Personagens, TecnicasNen, Tracos, PersonagemTracos, Itens])
 class AppDatabase extends _$AppDatabase {

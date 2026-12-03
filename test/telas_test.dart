@@ -1,5 +1,3 @@
-// Teste de interface: abre o app (modo local, sem Supabase) e percorre
-// o fluxo principal: criar campanha -> criar personagem -> ficha -> técnica.
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hunter_x_tales/app.dart';
@@ -26,7 +24,7 @@ void main() {
     expect(find.text('Campanhas'), findsOneWidget);
     expect(find.textContaining('Modo local'), findsOneWidget);
 
-    // ===== Campanha =====
+    //  Campanha 
     await tester.tap(find.text('Campanhas'));
     await esperar();
     expect(find.text('Nenhuma campanha cadastrada.'), findsOneWidget);
@@ -41,7 +39,7 @@ void main() {
     await tester.pageBack();
     await esperar();
 
-    // ===== Personagem (formulário em etapas) =====
+    // Personagem (formulário em etapas)
     await tester.tap(find.text('Personagens'));
     await esperar();
     await tester.tap(find.byType(FloatingActionButton));
@@ -63,7 +61,7 @@ void main() {
     await esperar();
     expect(find.text('Gon'), findsOneWidget);
 
-    // ===== Ficha e técnica =====
+    // Ficha e técnica
     await tester.tap(find.text('Gon'));
     await esperar();
     expect(find.text('Ilha da Ganância'), findsOneWidget); // campanha aparece na ficha
@@ -80,7 +78,7 @@ void main() {
     await esperar();
     expect(find.textContaining('Grau 2 - Regular'), findsOneWidget);
 
-    // ===== Inventário =====
+    // Inventário
     await tester.tap(find.text('Inventário'));
     await esperar();
     await esperar(); // a aba cria o ItemCubit só quando aparece

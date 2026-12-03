@@ -45,8 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // O BlocListener reage às mudanças da sincronização:
-    // quando termina, recarrega as listas com os dados que vieram da nuvem.
+
     return BlocListener<SyncCubit, SyncState>(
       listener: (context, state) {
         if (state is SyncConcluido) {
