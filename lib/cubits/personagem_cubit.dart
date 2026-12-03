@@ -62,10 +62,6 @@ class PersonagemCubit extends Cubit<PersonagemState> {
     return repository.buscarPorId(id);
   }
 
-  // REGRA DE NEGÓCIO: valida os números da ficha.
-  // Os documentos do trabalho não trazem o limite de pontos do livro de regras,
-  // então aqui só garantimos que nenhum valor seja negativo.
-  // Quando tiverem a regra oficial, é só acrescentar aqui.
   String? validarPontos(List<int> atributos, int pontosDesenvolvimento) {
     for (final valor in atributos) {
       if (valor < 0) {
